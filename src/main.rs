@@ -2,7 +2,7 @@ use std::{collections::HashMap, fs, ops::Index};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let inputs = extract_inputs_for_day_2();
-    println!("The answer is {}", solve_day_2_part_1(inputs));
+    println!("The answer is {}", solve_day_2_part_2(inputs));
     Ok(())
 }
 
@@ -22,6 +22,18 @@ fn distance_to_next_waypoint(start: char, end: char) -> usize {
     } else {
         (end_index + 6) - start_index
     }
+}
+
+fn solve_day_2_part_2(instructions: String) -> usize {
+    let mut map = HashMap::new();
+
+    for char in instructions.chars() {
+        map.entry(char)
+            .and_modify(|counter| *counter += 1)
+            .or_insert(1);
+    }
+
+    map.values().sum::<usize>() * 6 - 11
 }
 fn solve_day_2_part_1(instructions: String) -> usize {
     let mut current_location: char = 'r';
