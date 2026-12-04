@@ -21,21 +21,60 @@ fn is_sequence_valid(sequence: &[u8], pattern: &[u8]) -> bool {
     }
     true
 }
+
 fn solve_day_4_part_1(inputs: String) -> usize {
-    let inputs = "
-?o?
-?????
-??r
-?r?
-??v????
-";
+    let mut all_true = true;
+    let mut total_instructions = 0;
+    let inputs = "rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???";
     for line in inputs.split("\n") {
         println!("{line}");
-        let pattern = "o";
+        let mut pattern = Vec::new();
+        let mut buffer = 0;
+        let mut tail = 0;
+
+        for (_index, &char) in line.as_bytes().iter().enumerate() {
+            if char == b'?' && pattern.is_empty() {
+                buffer += 1;
+            } else if char == b'?'
+                || (pattern.is_empty() == false && char == pattern[_index % pattern.len()])
+            {
+                tail += 1
+            } else {
+                for _ in 0..tail {
+                    pattern.push(b'?');
+                }
+                pattern.push(char);
+                tail = 0
+            }
+        }
+
+        if pattern.is_empty() == false {
+            for _ in 0..buffer {
+                let popped = pattern.pop().unwrap();
+                pattern.insert(0, popped);
+            }
+        }
+
+        let valid = is_sequence_valid(line.as_bytes(), &pattern);
+        all_true = all_true && valid;
         println!(
-            "Is o valid?: {}",
-            is_sequence_valid(line.as_bytes(), pattern.as_bytes())
+            "Is {} with length {} valid ?: {}",
+            String::from_utf8_lossy(&pattern),
+            pattern.len(),
+            valid
         );
+
+        if pattern.is_empty() {
+            total_instructions += 1
+        } else {
+            total_instructions += pattern.len()
+        }
     }
-    0
+    println!("Is {}", all_true);
+    total_instructions
 }
