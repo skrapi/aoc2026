@@ -33,30 +33,30 @@ o??v???y
 ???";
     for line in inputs.split("\n") {
         println!("{line}");
-        let mut pattern = Vec::new();
-        let mut buffer = 0;
-        let mut tail = 0;
+        let mut pattern = line.as_bytes().to_vec();
 
-        for (_index, &char) in line.as_bytes().iter().enumerate() {
-            if char == b'?' && pattern.is_empty() {
-                buffer += 1;
-            } else if char == b'?'
-                || (pattern.is_empty() == false && char == pattern[_index % pattern.len()])
-            {
-                tail += 1
-            } else {
-                for _ in 0..tail {
-                    pattern.push(b'?');
-                }
-                pattern.push(char);
-                tail = 0
+        'outer: loop {
+            if pattern.is_empty() {
+                break;
             }
-        }
-
-        if pattern.is_empty() == false {
-            for _ in 0..buffer {
-                let popped = pattern.pop().unwrap();
-                pattern.insert(0, popped);
+            if pattern.last().is_some_and(|x| *x == b'?') {
+                pattern.pop();
+            } else {
+                let last = pattern.pop().unwrap();
+                let position = pattern.len();
+                for index in (1..position + 1).rev() {
+                    let modulo_index = position % index;
+                    if pattern[modulo_index] == last || pattern[modulo_index] == b'?' {
+                        let mut test_pattern = pattern.clone();
+                        test_pattern[modulo_index] = last;
+                        if is_sequence_valid(line.as_bytes(), &test_pattern) {
+                            pattern = test_pattern;
+                            continue 'outer;
+                        }
+                    }
+                }
+                pattern.push(last);
+                break;
             }
         }
 
